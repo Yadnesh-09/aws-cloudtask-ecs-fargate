@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CloudTask - Scalable task manager deployed on AWS ECS Fargate">
+  <title>CloudTask - AWS ECS Fargate Task Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="CloudTask home">
+      <span class="brand-mark">CT</span>
+      <span>
+        <strong>CloudTask</strong>
+        <small>Scalable Task Manager</small>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a class="active" href="#dashboard">Dashboard</a>
+      <a href="#tasks">Tasks</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <div class="runtime-pill">
+      <span class="status-dot"></span>
+      Running on AWS ECS Fargate
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section id="dashboard" class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Containerized cloud application</span>
+        <h1>Welcome to CloudTask</h1>
+        <p>
+          A scalable task manager built with Python, Flask and Docker,
+          deployed on Amazon ECS Fargate behind an Application Load Balancer.
+        </p>
+
+        <div class="hero-actions">
+          <button class="button primary" id="focusTaskInput">Add new task</button>
+          <a class="button secondary" href="#tasks">View all tasks</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="cloud cloud-one"></div>
+        <div class="cloud cloud-two"></div>
+        <div class="clipboard">
+          <div class="clipboard-clip"></div>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Task statistics">
+      <article class="stat-card">
+        <span class="stat-icon blue">ALL</span>
+        <div>
+          <p>Total tasks</p>
+          <strong id="totalTasks">0</strong>
+          <small>All tasks in the system</small>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon green">OK</span>
+        <div>
+          <p>Completed</p>
+          <strong id="completedTasks">0</strong>
+          <small>Tasks completed</small>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon amber">RUN</span>
+        <div>
+          <p>In progress</p>
+          <strong id="inProgressTasks">0</strong>
+          <small>Tasks being worked on</small>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon red">NEW</span>
+        <div>
+          <p>Pending</p>
+          <strong id="pendingTasks">0</strong>
+          <small>Tasks waiting to start</small>
+        </div>
+      </article>
+    </section>
+
+    <section id="tasks" class="content-grid">
+      <article class="panel task-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Work queue</span>
+            <h2>Recent tasks</h2>
+          </div>
+          <button class="button compact secondary" id="refreshButton">Refresh</button>
+        </div>
+
+        <form id="taskForm" class="task-form">
+          <label class="sr-only" for="taskTitle">Task title</label>
+          <input
+            id="taskTitle"
+            name="title"
+            type="text"
+            maxlength="160"
+            placeholder="Enter a task, for example: Deploy new microservice"
+            required
+          >
+          <button class="button primary" type="submit">Add task</button>
+        </form>
+
+        <p id="formMessage" class="form-message" role="status"></p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Created at</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="taskTableBody">
+              <tr>
+                <td colspan="4" class="empty-state">Loading tasks...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <aside class="side-column">
+        <article class="panel health-panel">
+          <div class="panel-heading compact-heading">
+            <div>
+              <span class="eyebrow">Health check</span>
+              <h2>Application health</h2>
+            </div>
+          </div>
+
+          <div class="health-banner">
+            <span class="health-symbol">OK</span>
+            <div>
+              <strong id="healthStatus">Checking...</strong>
+              <small id="healthDescription">Contacting the container health endpoint.</small>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel info-panel">
+          <div class="panel-heading compact-heading">
+            <div>
+              <span class="eyebrow">Runtime details</span>
+              <h2>Server information</h2>
+            </div>
+          </div>
+
+          <dl class="server-info">
+            <div>
+              <dt>Container ID</dt>
+              <dd id="containerId">Loading...</dd>
+            </div>
+            <div>
+              <dt>Service</dt>
+              <dd id="serviceName">Loading...</dd>
+            </div>
+            <div>
+              <dt>Cluster</dt>
+              <dd id="clusterName">Loading...</dd>
+            </div>
+            <div>
+              <dt>Region</dt>
+              <dd id="regionName">Loading...</dd>
+            </div>
+            <div>
+              <dt>Last updated</dt>
+              <dd id="lastUpdated">Loading...</dd>
+            </div>
+          </dl>
+        </article>
+      </aside>
+    </section>
+
+    <section id="about" class="architecture-strip">
+      <article>
+        <span class="architecture-mark">D</span>
+        <div><small>Platform</small><strong>Docker</strong></div>
+      </article>
+      <article>
+        <span class="architecture-mark">E</span>
+        <div><small>Orchestrated by</small><strong>Amazon ECS</strong></div>
+      </article>
+      <article>
+        <span class="architecture-mark">F</span>
+        <div><small>Compute</small><strong>AWS Fargate</strong></div>
+      </article>
+      <article>
+        <span class="architecture-mark">LB</span>
+        <div><small>Traffic</small><strong>Application Load Balancer</strong></div>
+      </article>
+      <article>
+        <span class="architecture-mark">DB</span>
+        <div><small>Persistence</small><strong>Amazon DynamoDB</strong></div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Built with Flask, Docker and AWS.
+  </footer>
+
+  <dialog id="deleteDialog">
+    <form method="dialog">
+      <h2>Delete task?</h2>
+      <p>This action cannot be undone.</p>
+      <div class="dialog-actions">
+        <button class="button secondary" value="cancel">Cancel</button>
+        <button class="button danger" id="confirmDeleteButton" value="default">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
